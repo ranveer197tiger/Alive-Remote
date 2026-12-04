@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.provider.Settings;
 import android.content.res.ColorStateList;
 import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
@@ -42,6 +43,10 @@ public class MainActivity extends Activity {
         status = text("Not sharing. Your screen is private.", 15, 0xFFE8E6F0);
         root.addView(status, params(10, 0));
 
+        Button accessibility = button("Enable touch control (Accessibility)", 0xFF49377E);
+        root.addView(accessibility, params(16, 0));
+        accessibility.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+
         Button start = button("Start screen sharing", 0xFF7652D6);
         root.addView(start, params(18, 0));
         start.setOnClickListener(v -> requestScreenCapture());
@@ -77,7 +82,7 @@ public class MainActivity extends Activity {
         root.addView(view, params(8, 0));
         view.setOnClickListener(v -> openFriendScreen());
 
-        TextView note = text("HOW IT WORKS\nBoth phones must be on the same Wi-Fi. The phone being viewed must tap Start and approve Android's screen-capture prompt, then share its address and PIN. The viewer enters those details here. Stop sharing ends the session. This version is view-only: it does not send taps or control input.", 12, 0xFF8E8B9D);
+        TextView note = text("HOW IT WORKS\nBoth phones must be on the same Wi-Fi. The phone being viewed must tap Start and approve Android's screen-capture prompt, then share its address and PIN. The viewer enters those details here. Stop sharing ends the session. For taps and swipes, the phone owner must first enable Alive Remote touch control in Android Accessibility settings.", 12, 0xFF8E8B9D);
         root.addView(note, params(28, 0));
         setContentView(root);
     }
