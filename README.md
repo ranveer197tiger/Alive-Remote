@@ -23,14 +23,24 @@ Designed with a focus on simplicity, transparency, and user consent, it provides
 - Screen-capture permission on the host device.
 - Accessibility permission for remote touch interaction.
 
+## Download and Install
+
+1. Download the project ZIP file from the repository using **Code → Download ZIP**.
+2. Open your device's file manager and locate the downloaded ZIP file.
+3. Extract the ZIP file.
+4. Open the newly extracted folder.
+5. Find the **Alive-Remote.apk** file inside the extracted folder.
+6. Tap the APK file and follow Android's installation prompts. If Android asks, allow installation from that file manager.
+
+Install the APK on both Android devices.
+
 ## Getting Started
 
-1. Install Alive Remote on both Android devices.
-2. Enable the Accessibility service on the device that will be controlled.
-3. Start a screen-sharing session and approve the Android permission prompt.
-4. Share the displayed connection address and session PIN with the intended viewer.
-5. Open the connection from the viewer device.
-6. Interact with the shared screen using touch gestures.
+1. Enable the Accessibility service on the device that will be controlled.
+2. Start a screen-sharing session and approve the Android permission prompt.
+3. Share the displayed connection address and session PIN with the intended viewer.
+4. Open the connection from the viewer device.
+5. Interact with the shared screen using touch gestures.
 
 ## Security and Privacy
 
