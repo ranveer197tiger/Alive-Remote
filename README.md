@@ -1,29 +1,49 @@
 # Alive Remote
 
-An Android screen-sharing and touch-support tool for trusted people on the same local Wi-Fi network.
+A lightweight Android remote support application.
 
-## Build the APK
-Push to `main` or run **Actions → Build Android APK → Run workflow**. Download the `Alive-Remote-debug-apk` artifact from the completed workflow.
+Alive Remote enables real-time screen sharing and remote touch interaction between Android devices connected to the same local network.
+
+Designed with a focus on simplicity, transparency, and user consent, it provides a straightforward way to view and interact with another device.
 
 ## Features
-- Android's system MediaProjection consent prompt on the phone being shared.
-- Visible foreground notification and an in-app Stop Sharing button.
-- Live screen viewing over the same Wi-Fi network using a temporary six-digit session PIN.
-- Remote taps and swipes from the viewer's browser.
-- Remote touch input works only after the phone owner manually enables the app's Accessibility service in Android Settings.
-- Black and purple interface.
 
-## Use it
-1. Install the APK on both Android phones and connect them to the same Wi-Fi.
-2. On the phone being viewed, tap **Enable touch control (Accessibility)** and manually enable **Alive Remote touch control** in Android Accessibility settings. This permission is powerful; enable it only if you understand and want the feature.
-3. Return to Alive Remote, tap **Start screen sharing**, and approve Android's system screen-capture prompt.
-4. Share the displayed local address and six-digit PIN with the intended viewer.
-5. On the viewer phone, open the address in a browser and enter the PIN. Tap or swipe directly on the displayed screen to send the gesture.
-6. Tap **Stop sharing** on the shared phone to end the session.
+- **Live Screen Sharing:** Stream the device display in real time.
+- **Remote Touch Input:** Send taps and swipe gestures from a connected device.
+- **Session Authentication:** Connect using a temporary six-digit session PIN.
+- **Permission-Based Access:** Screen sharing requires Android's native screen-capture approval.
+- **Accessibility Integration:** Remote touch input requires the device owner's explicit activation of the Accessibility service.
+- **Session Management:** Stop an active sharing session directly from the host device.
+- **Minimal Interface:** A clean dark interface with purple accents.
 
-## Safety and limitations
-- Both phones must be on the same trusted local Wi-Fi network. This is not an internet relay.
-- The phone owner must manually enable Android Accessibility and separately approve screen capture. Android displays an ongoing foreground notification while sharing.
-- The phone owner can stop the session at any time by pressing **Stop sharing** or disabling the Accessibility service.
-- This prototype sends taps and swipes only. It does not remotely type passwords or bypass lock screens.
-- The local-network PIN is a basic access gate, not end-to-end encryption. Do not use on public or untrusted Wi-Fi and do not share the PIN publicly.
+## Requirements
+
+- Android 7.0 or later.
+- Both devices connected to the same local Wi-Fi network.
+- Screen-capture permission on the host device.
+- Accessibility permission for remote touch interaction.
+
+## Getting Started
+
+1. Install Alive Remote on both Android devices.
+2. Enable the Accessibility service on the device that will be controlled.
+3. Start a screen-sharing session and approve the Android permission prompt.
+4. Share the displayed connection address and session PIN with the intended viewer.
+5. Open the connection from the viewer device.
+6. Interact with the shared screen using touch gestures.
+
+## Security and Privacy
+
+Screen sharing is initiated by the device owner through Android's native permission system. Remote interaction requires a separately enabled Accessibility service.
+
+An ongoing notification indicates when screen sharing is active. The host device can terminate the session at any time.
+
+**Network limitation:** The current implementation is intended for trusted local networks. It does not provide internet-based remote access or end-to-end encrypted transport. Avoid using it on public Wi-Fi.
+
+## Project Status
+
+Alive Remote is under active development. Features and compatibility may change between releases.
+
+## License
+
+See the repository for licensing information.
