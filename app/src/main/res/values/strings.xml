@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Alive Remote</string>
+    <string name="remote_accessibility_description">Allows a trusted viewer to send taps and swipes only while you have deliberately enabled this service and started an approved screen-sharing session.</string>
+</resources>
