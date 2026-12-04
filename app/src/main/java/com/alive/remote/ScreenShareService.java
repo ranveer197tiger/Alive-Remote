@@ -43,6 +43,8 @@ public class ScreenShareService extends Service {
     private StreamServer server;
     private volatile byte[] latestFrame;
     private String pin;
+    private int displayWidth;
+    private int displayHeight;
 
     public static volatile String connectionAddress = "";
     public static volatile String connectionPin = "";
@@ -85,6 +87,8 @@ public class ScreenShareService extends Service {
             int width = Math.min(metrics.widthPixels, 1280);
             int height = Math.max(1, (int) (width * (metrics.heightPixels / (float) metrics.widthPixels)));
             int density = metrics.densityDpi;
+            displayWidth = metrics.widthPixels;
+            displayHeight = metrics.heightPixels;
 
             imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2);
             imageReader.setOnImageAvailableListener(this::captureFrame, new Handler(Looper.getMainLooper()));
@@ -133,6 +137,8 @@ public class ScreenShareService extends Service {
         }
     }
 
+    private float clamp(float value) { return Math.max(0f, Math.min(1f, value)); }
+
     private String findLocalIpAddress() {
         try {
             for (NetworkInterface network : Collections.list(NetworkInterface.getNetworkInterfaces())) {
@@ -156,6 +162,26 @@ public class ScreenShareService extends Service {
             if (pin == null || !pin.equals(suppliedPin)) {
                 return newFixedLengthResponse(Response.Status.FORBIDDEN, "text/plain", "Invalid session PIN");
             }
+            if ("/tap".equals(session.getUri()) || "/swipe".equals(session.getUri())) {
+                if (!RemoteInputAccessibilityService.isEnabled()) {
+                    return newFixedLengthResponse(Response.Status.FORBIDDEN, "text/plain",
+                        "The phone owner must enable Alive Remote touch control in Android Accessibility settings.");
+                }
+                try {
+                    float x = clamp(Float.parseFloat(session.getParms().get("x")));
+                    float y = clamp(Float.parseFloat(session.getParms().get("y")));
+                    float x2 = clamp(Float.parseFloat(session.getParms().getOrDefault("x2", session.getParms().get("x"))));
+                    float y2 = clamp(Float.parseFloat(session.getParms().getOrDefault("y2", session.getParms().get("y"))));
+                    boolean accepted = "/tap".equals(session.getUri())
+                        ? RemoteInputAccessibilityService.performTap(x * displayWidth, y * displayHeight)
+                        : RemoteInputAccessibilityService.performSwipe(x * displayWidth, y * displayHeight,
+                            x2 * displayWidth, y2 * displayHeight);
+                    return newFixedLengthResponse(accepted ? Response.Status.OK : Response.Status.SERVICE_UNAVAILABLE,
+                        "text/plain", accepted ? "Gesture sent" : "Touch control is unavailable.");
+                } catch (Exception invalid) {
+                    return newFixedLengthResponse(Response.Status.BAD_REQUEST, "text/plain", "Invalid gesture coordinates.");
+                }
+            }
             if ("/frame.jpg".equals(session.getUri())) {
                 byte[] frame = latestFrame;
                 if (frame == null) {
@@ -166,7 +192,7 @@ public class ScreenShareService extends Service {
                 response.addHeader("Cache-Control", "no-store");
                 return response;
             }
-            String page = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>Alive Remote</title><style>body{margin:0;background:#09090f;color:#eee;font:16px sans-serif;text-align:center}header{padding:14px;color:#c6b4ff}img{width:100%;height:auto;max-height:90vh;object-fit:contain}</style></head><body><header>ALIVE REMOTE · LIVE SCREEN VIEW</header><img id='screen' src='/frame.jpg?pin=" + pin + "'><script>setInterval(()=>{document.getElementById('screen').src='/frame.jpg?pin=" + pin + "&t='+Date.now()},350)</script></body></html>";
+            String page = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'><title>Alive Remote</title><style>body{margin:0;background:#09090f;color:#eee;font:16px sans-serif;text-align:center;touch-action:none}header{padding:14px;color:#c6b4ff}#screen{width:100%;height:auto;max-height:88vh;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none}</style></head><body><header>ALIVE REMOTE · LIVE VIEW + TOUCH<br><small>Tap or drag on the screen to control this phone</small></header><img id='screen' draggable='false' src='/frame.jpg?pin=" + pin + "'><script>const img=document.getElementById('screen');let start=null;const pin='" + pin + "';function point(e){const r=img.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}}function send(path,a,b){fetch(path+'?pin='+pin+'&x='+a.x+'&y='+a.y+(b?'&x2='+b.x+'&y2='+b.y:'' )).catch(()=>{})}img.addEventListener('pointerdown',e=>{e.preventDefault();start=point(e);img.setPointerCapture(e.pointerId)});img.addEventListener('pointerup',e=>{if(!start)return;e.preventDefault();const end=point(e);if(Math.hypot(end.x-start.x,end.y-start.y)<0.025)send('/tap',start);else send('/swipe',start,end);start=null});img.addEventListener('pointercancel',()=>start=null);setInterval(()=>{img.src='/frame.jpg?pin='+pin+'&t='+Date.now()},450)</script></body></html>";
             return newFixedLengthResponse(Response.Status.OK, "text/html", page);
         }
     }
