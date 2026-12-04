@@ -21,7 +21,7 @@ import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.view.WindowManager;
 
-import org.nanohttpd.protocols.http.NanoHTTPD;
+import fi.iki.elonen.NanoHTTPD;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -75,6 +75,9 @@ public class ScreenShareService extends Service {
                 (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
             projection = manager.getMediaProjection(resultCode, data);
             if (projection == null) throw new IllegalStateException("Screen capture permission was not available.");
+            projection.registerCallback(new MediaProjection.Callback() {
+                @Override public void onStop() { stopSelf(); }
+            }, new Handler(Looper.getMainLooper()));
 
             DisplayMetrics metrics = new DisplayMetrics();
             WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
@@ -98,11 +101,8 @@ public class ScreenShareService extends Service {
             server.start(NanoHTTPD.SOCKET_READ_TIMEOUT, false);
         } catch (Exception error) {
             stopSelf();
+            return START_NOT_STICKY;
         }
-
-        projection.registerCallback(new MediaProjection.Callback() {
-            @Override public void onStop() { stopSelf(); }
-        }, new Handler(Looper.getMainLooper()));
 
         return START_NOT_STICKY;
     }
